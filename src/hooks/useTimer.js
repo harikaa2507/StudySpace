@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 
 const BREAKS = { short: 5 * 60, long: 15 * 60 }
 
+function saveSession(minutes) {
+  const history = JSON.parse(localStorage.getItem('history')) || []
+  history.push({ date: new Date().toLocaleDateString('en-CA'), minutes })
+  localStorage.setItem('history', JSON.stringify(history))
+}
+
 export default function useTimer() {
   const [focusMinutes, setFocusMinutes] = useState(
     () => Number(localStorage.getItem('focusMinutes')) || 25
@@ -36,6 +42,7 @@ export default function useTimer() {
 
       clearInterval(id)
       if (mode === 'focus') {
+        saveSession(focusMinutes)
         setSessions(sessions + 1)
         changeMode((sessions + 1) % 4 === 0 ? 'long' : 'short')
       } else {
@@ -44,7 +51,7 @@ export default function useTimer() {
     }, 250)
 
     return () => clearInterval(id)
-    }, [endTime, mode, sessions, focusMinutes])
+  }, [endTime, mode, sessions, focusMinutes])
 
   return {
     mode,

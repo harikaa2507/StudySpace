@@ -53,8 +53,11 @@ export default function useAmbience() {
   const ctxRef = useRef(null)
   const masterRef = useRef(null)
   const sourceRef = useRef(null)
+  const lofiRef = useRef(null)
   const [playing, setPlaying] = useState(null)
-  const [volume, setVolume] = useState(0.5)
+  const [lofiOn, setLofiOn] = useState(false)
+  const [volume, setVolume] = useState(0.12)
+  const [lofiVolume, setLofiVolume] = useState(0.7)
 
   function stopSource() {
     sourceRef.current?.stop()
@@ -64,6 +67,8 @@ export default function useAmbience() {
   function stop() {
     stopSource()
     setPlaying(null)
+    lofiRef.current?.pause()
+    setLofiOn(false)
   }
 
   function play(name) {
@@ -84,10 +89,34 @@ export default function useAmbience() {
     setPlaying(name)
   }
 
+  function toggleLofi() {
+    if (!lofiRef.current) {
+      lofiRef.current = new Audio('/audio/lofi.mp3')
+      lofiRef.current.loop = true
+      lofiRef.current.volume = lofiVolume
+    }
+    if (lofiOn) {
+      lofiRef.current.pause()
+      setLofiOn(false)
+    } else {
+      lofiRef.current.play()
+        .then(() => setLofiOn(true))
+        .catch(() => alert('Could not play public/audio/lofi.mp3'))
+    }
+  }
+
   function changeVolume(value) {
     setVolume(value)
     if (masterRef.current) masterRef.current.gain.value = value
   }
 
-  return { playing, volume, play, stop, changeVolume }
+  function changeLofiVolume(value) {
+    setLofiVolume(value)
+    if (lofiRef.current) lofiRef.current.volume = value
+  }
+
+  return {
+    playing, lofiOn, volume, lofiVolume,
+    play, stop, toggleLofi, changeVolume, changeLofiVolume,
+  }
 }

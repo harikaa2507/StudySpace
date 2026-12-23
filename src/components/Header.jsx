@@ -7,6 +7,7 @@ const PAGES = [
   { to: '/shelf', label: 'My Shelf' },
   { to: '/progress', label: 'Progress' },
   { to: '/profile', label: 'Profile' },
+  { to: '/focus', label: 'Focus Room' },
 ]
 
 function Header() {

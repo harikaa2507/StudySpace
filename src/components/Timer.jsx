@@ -1,7 +1,7 @@
 
 const LABELS = { focus: 'Focus', short: 'Short break', long: 'Long break' }
 
-function Timer({ t }) {
+function Timer({ t, onStart }) {
   const minutes = String(Math.floor(t.secondsLeft / 60)).padStart(2, '0')
   const seconds = String(t.secondsLeft % 60).padStart(2, '0')
 
@@ -22,7 +22,10 @@ function Timer({ t }) {
       <p className="big">{minutes}:{seconds}</p>
 
       <div className="buttons">
-        <button onClick={t.isRunning ? t.pause : t.start}>
+        <button onClick={t.isRunning ? t.pause : () => {
+          t.start()
+          if (t.mode === 'focus') onStart?.()
+        }}>
           {t.isRunning ? 'Pause' : 'Start'}
         </button>
         <button onClick={t.reset}>Reset</button>
